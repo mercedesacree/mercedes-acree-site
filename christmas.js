@@ -1,4 +1,4 @@
-// Christmas Mode: falling snow, Santa's sleigh, festive colors and an on/off button.
+// Christmas Mode: falling snow, Santa's sleigh, festive colors, optional music and on/off buttons.
 // It starts on from December 1 to January 6. The rest of the year it starts off,
 // and visitors can still turn it on. A visitor's own choice is remembered.
 (() => {
@@ -100,12 +100,37 @@
   button.className = "xmas-toggle";
   button.title = "Turn Christmas Mode on or off";
   button.innerHTML = `<span aria-hidden="true">🎄</span><span class="xmas-label">Christmas Mode</span>`;
-  headerBar.insertBefore(button, document.querySelector("#menu-button"));
+
+  const music = createMusicBox();
+  const musicButton = document.createElement("button");
+  musicButton.type = "button";
+  musicButton.className = "xmas-toggle xmas-music";
+  musicButton.title = "Play or mute Jingle Bells";
+  musicButton.innerHTML = `<span aria-hidden="true">🎵</span><span class="xmas-label">Music</span>`;
+
+  const controls = document.createElement("div");
+  controls.className = "xmas-controls";
+  controls.append(button);
+  if (music) controls.append(musicButton);
+  headerBar.insertBefore(controls, document.querySelector("#menu-button"));
+
+  // Music never starts by itself. It plays only after a visitor taps the button.
+  function setMusic(on) {
+    if (!music) return;
+    if (on) music.start();
+    else music.stop();
+    musicButton.setAttribute("aria-pressed", String(on));
+  }
+  setMusic(false);
+  musicButton.addEventListener("click", () => {
+    setMusic(musicButton.getAttribute("aria-pressed") !== "true");
+  });
 
   function setMode(on) {
     if (on && !document.querySelector(".xmas-scene")) buildScene();
     root.classList.toggle("xmas", on);
     button.setAttribute("aria-pressed", String(on));
+    if (!on) setMusic(false);
   }
 
   button.addEventListener("click", () => {
@@ -116,4 +141,108 @@
 
   const choice = readChoice();
   setMode(choice ? choice === "on" : inSeason(new Date()));
+
+  // The "Jingle Bells" chorus (J. L. Pierpont, 1857, public domain), played live as a music box.
+  // There is no audio file: every note is made in the browser.
+  function createMusicBox() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+
+    const BEAT = 0.5; // seconds
+    const VOLUME = 0.16;
+    const MELODY_ROOT = 81; // MIDI note for "do" in the melody
+    const BASS_ROOT = 57; // and in the soft accompaniment
+    const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7 };
+
+    // Note name, then length in beats. One line is four bars.
+    const MELODY = `
+      E1 E1 E2  E1 E1 E2  E1 G1 C1.5 D0.5  E4
+      F1 F1 F1.5 F0.5  F1 E1 E1 E0.5 E0.5  E1 D1 D1 E1  D2 G2
+      E1 E1 E2  E1 E1 E2  E1 G1 C1.5 D0.5  E4
+      F1 F1 F1.5 F0.5  F1 E1 E1 E0.5 E0.5  G1 G1 F1 D1  C4`;
+    // One chord per bar: its low note, then its upper note, in half steps from "do".
+    const CHORDS = { C: [0, 7], F: [5, 12], G: [7, 14] };
+    const BARS = "C C C C F C G G C C C C F C G C".split(" ");
+
+    const notes = [];
+    let beat = 0;
+    for (const [, name, length] of MELODY.matchAll(/([A-G])([\d.]+)/g)) {
+      notes.push({ beat, midi: MELODY_ROOT + STEPS[name], level: 1 });
+      beat += Number(length);
+    }
+    BARS.forEach((chord, bar) => {
+      CHORDS[chord].forEach((step, i) => {
+        notes.push({ beat: bar * 4 + i * 2, midi: BASS_ROOT + step, level: 0.4 });
+      });
+    });
+    notes.sort((a, b) => a.beat - b.beat);
+    const LOOP_BEATS = beat + 4; // a short rest before it repeats
+
+    let context = null;
+    let output = null;
+    let timer = 0;
+    let suspendTimer = 0;
+
+    function pluck(note, time) {
+      const pitch = 440 * 2 ** ((note.midi - 69) / 12);
+      // Three tones: the note, a soft octave above, and a brief metallic "tink".
+      for (const [ratio, level, ring] of [[1, 1, 1.8], [2, 0.22, 0.9], [5.4, 0.05, 0.15]]) {
+        const tone = context.createOscillator();
+        const envelope = context.createGain();
+        tone.frequency.value = pitch * ratio;
+        envelope.gain.setValueAtTime(0.0001, time);
+        envelope.gain.exponentialRampToValueAtTime(level * note.level, time + 0.006);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, time + ring);
+        tone.connect(envelope).connect(output);
+        tone.start(time);
+        tone.stop(time + ring + 0.05);
+      }
+    }
+
+    function start() {
+      if (timer) return;
+      clearTimeout(suspendTimer);
+      context = context || new AudioContextClass();
+      context.resume();
+      output = context.createGain();
+      output.gain.value = VOLUME;
+      output.connect(context.destination);
+
+      let next = 0;
+      let loopStart = context.currentTime + 0.1;
+      const schedule = () => {
+        // Queue only about a second ahead, so mute works right away.
+        while (loopStart + notes[next].beat * BEAT < context.currentTime + 1.2) {
+          const time = loopStart + notes[next].beat * BEAT;
+          pluck(notes[next], Math.max(time, context.currentTime));
+          next += 1;
+          if (next === notes.length) {
+            next = 0;
+            loopStart += LOOP_BEATS * BEAT;
+          }
+        }
+      };
+      schedule();
+      timer = setInterval(schedule, 250);
+    }
+
+    function stop() {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = 0;
+      const old = output;
+      old.gain.setTargetAtTime(0, context.currentTime, 0.04); // quick fade, so there is no click
+      suspendTimer = setTimeout(() => context.suspend(), 400);
+      setTimeout(() => old.disconnect(), 400);
+    }
+
+    // Pause while the visitor is in another tab, then carry on when they come back.
+    document.addEventListener("visibilitychange", () => {
+      if (!timer) return;
+      if (document.hidden) context.suspend();
+      else context.resume();
+    });
+
+    return { start, stop };
+  }
 })();

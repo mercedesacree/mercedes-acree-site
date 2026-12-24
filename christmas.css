@@ -1,13 +1,14 @@
 /* Christmas Mode. To remove it, delete this file, christmas.js and their two tags in index.html. */
 
-/* ---------- Toggle button (always shown, in the menu bar's corner) ---------- */
+/* ---------- Buttons, in the menu bar's corner. Music shows only in Christmas Mode. ---------- */
+.xmas-controls { display: flex; flex: none; gap: 0.5rem; margin-left: auto; }
 .xmas-toggle {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 0.4rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  margin-left: auto;
   padding: 0 0.85rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -31,14 +32,15 @@
 
 @media (min-width: 768px) {
   .nav-desktop { margin-left: auto; }
-  .xmas-toggle { margin-left: 0; }
+  .xmas-controls { margin-left: 0; }
 }
-@media (max-width: 479px) {
-  .header-bar { gap: 0.5rem; }
-  .xmas-toggle { padding: 0 0.65rem; font-size: 0.75rem; }
-}
-@media (max-width: 359px) {
-  .xmas-label {
+
+html:not(.xmas) .xmas-music { display: none; }
+
+/* Where the menu bar is tight, labels shrink to icons. Screen readers still get the words. */
+@media (max-width: 559px), (min-width: 768px) and (max-width: 899px) {
+  .xmas-music { justify-content: center; padding: 0 0.5rem; }
+  .xmas-music .xmas-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -46,7 +48,21 @@
     clip-path: inset(50%);
   }
 }
-
+@media (max-width: 479px) {
+  .header-bar { gap: 0.5rem; }
+  .xmas-toggle { gap: 0.3rem; padding: 0 0.5rem; font-size: 0.6875rem; line-height: 1.15; }
+  .xmas-toggle:not(.xmas-music) .xmas-label { width: min-content; white-space: normal; text-align: left; }
+}
+@media (max-width: 374px) {
+  .xmas-toggle { justify-content: center; }
+  .xmas-toggle:not(.xmas-music) .xmas-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 /* ---------- Festive colors ---------- */
 .xmas {
   --teal: #1c6b47;
@@ -134,4 +150,4 @@
   .xmas-sleigh { display: none; }
 }
 
-@media print { .xmas .xmas-scene, .xmas-toggle { display: none; } }
+@media print { .xmas .xmas-scene, .xmas-controls { display: none; } }
