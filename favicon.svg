@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="tile"><rect width="32" height="32" rx="7"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="32" height="32" fill="#0F2744"/>
+    <rect width="5" height="32" fill="#0D9488"/>
+    <path fill="#FFFFFF" d="M8.4 23.6V8.4h3.6l4 7.2 4-7.2h3.6v15.2h-3.1V13.4l-3.3 5.9h-2.4l-3.3-5.9v10.2z"/>
+  </g>
+</svg>
