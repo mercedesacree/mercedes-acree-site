@@ -1,0 +1,137 @@
+/* Christmas Mode. To remove it, delete this file, christmas.js and their two tags in index.html. */
+
+/* ---------- Toggle button (always shown, in the menu bar's corner) ---------- */
+.xmas-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.xmas-toggle:hover { border-color: rgba(15, 39, 68, 0.3); }
+.xmas-toggle::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 999px;
+}
+.xmas-toggle[aria-pressed="true"] { border-color: #1c6b47; }
+.xmas-toggle[aria-pressed="true"]::after { border-color: #1c6b47; background: #1c6b47; }
+
+@media (min-width: 768px) {
+  .nav-desktop { margin-left: auto; }
+  .xmas-toggle { margin-left: 0; }
+}
+@media (max-width: 479px) {
+  .header-bar { gap: 0.5rem; }
+  .xmas-toggle { padding: 0 0.65rem; font-size: 0.75rem; }
+}
+@media (max-width: 359px) {
+  .xmas-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- Festive colors ---------- */
+.xmas {
+  --teal: #1c6b47;
+  --page-band: rgba(230, 205, 165, 0.3); /* see-through, so snow shows behind it */
+}
+.xmas .eyebrow { color: #a3262d; }
+.xmas .button-primary:hover { background: #15543a; }
+.xmas .site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: repeating-linear-gradient(115deg, #b3262e 0 14px, #ffffff 14px 22px, #1c6b47 22px 36px, #ffffff 36px 44px);
+}
+
+/* ---------- Snow and sleigh: behind all text, never clickable ---------- */
+.xmas-scene {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas .xmas-scene { display: block; }
+
+.xmas-flake {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  color: #8fb6d3;
+  opacity: var(--fade);
+  animation: xmas-fall var(--fall) linear var(--delay) infinite;
+}
+.xmas-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: xmas-sway var(--sway) ease-in-out infinite alternate;
+}
+
+.xmas-sleigh {
+  position: absolute;
+  top: 4.75rem;
+  left: 0;
+  width: 9rem;
+  transform: translateX(-10rem);
+  animation: xmas-fly 34s linear 1s infinite;
+}
+.xmas-sleigh svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: xmas-bob 1.8s ease-in-out infinite alternate;
+}
+.xmas-deer { animation: xmas-gallop 0.45s ease-in-out infinite alternate; }
+.xmas-deer:nth-of-type(even) { animation-delay: -0.45s; }
+
+@media (min-width: 768px) {
+  .xmas-sleigh { width: 12rem; transform: translateX(-13rem); }
+}
+
+@keyframes xmas-fall { to { transform: translateY(calc(100vh + 4rem)); } }
+@keyframes xmas-sway {
+  from { transform: translateX(-0.75rem) rotate(-25deg); }
+  to { transform: translateX(0.75rem) rotate(25deg); }
+}
+/* Crosses in about 20 seconds, then waits off-screen before the next pass. */
+@keyframes xmas-fly { 60%, 100% { transform: translateX(calc(100vw + 1rem)); } }
+@keyframes xmas-bob {
+  from { transform: translateY(-3px) rotate(-1.5deg); }
+  to { transform: translateY(3px) rotate(1deg); }
+}
+@keyframes xmas-gallop {
+  from { transform: translateY(-1px); }
+  to { transform: translateY(1.5px); }
+}
+
+/* Visitors who ask their device for less motion get still snow and no sleigh. */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flake, .xmas-flake svg { animation: none !important; }
+  .xmas-flake { transform: translateY(var(--rest)); }
+  .xmas-sleigh { display: none; }
+}
+
+@media print { .xmas .xmas-scene, .xmas-toggle { display: none; } }
