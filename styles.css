@@ -1,4 +1,6 @@
 :root {
+  --page: #fdf8ee;
+  --page-band: #f8f0e1;
   --paper: #ffffff;
   --mist: #f8fafc;
   --ink: #0f2744;
@@ -20,7 +22,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1rem;
@@ -115,7 +117,7 @@ a { color: inherit; text-decoration: none; }
 .nav-mobile a { display: flex; font-size: 1rem; color: var(--ink); }
 
 .section { padding: 4rem 0; }
-.section-mist { background: var(--mist); }
+.section-mist { background: var(--page-band); }
 
 .eyebrow {
   color: var(--teal);
