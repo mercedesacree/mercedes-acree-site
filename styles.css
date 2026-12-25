@@ -578,3 +578,78 @@ h2 { margin-top: 1rem; max-width: 40rem; font-size: clamp(1.75rem, 3vw, 2.25rem)
   .accolade:nth-child(5) { grid-column: 4 / span 2; }
   .skill-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- Hero: glowing navy-and-teal mesh and stat counters ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+  color: #ffffff;
+}
+.hero-mesh { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-mesh span {
+  position: absolute;
+  border-radius: 50%;
+  animation: hero-drift 22s ease-in-out infinite alternate;
+}
+.hero-mesh span:nth-child(1) {
+  top: -45%;
+  right: -12%;
+  width: max(34rem, 62vw);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(20, 184, 166, 0.5), rgba(20, 184, 166, 0));
+}
+.hero-mesh span:nth-child(2) {
+  bottom: -70%;
+  left: 22%;
+  width: max(30rem, 52vw);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(13, 148, 136, 0.42), rgba(13, 148, 136, 0));
+  animation-duration: 28s;
+  animation-direction: alternate-reverse;
+}
+.hero-mesh span:nth-child(3) {
+  top: -30%;
+  left: -20%;
+  width: max(32rem, 58vw);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(37, 99, 172, 0.5), rgba(37, 99, 172, 0));
+  animation-duration: 34s;
+}
+@keyframes hero-drift {
+  from { transform: translate3d(-5%, -4%, 0) scale(1); }
+  to { transform: translate3d(7%, 8%, 0) scale(1.15); }
+}
+
+.hero .eyebrow { color: #5eead4; }
+.hero .lede { color: #d5dfeb; }
+.hero :focus-visible { outline-color: #5eead4; }
+.hero .button-secondary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
+.hero .button-secondary:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.6); }
+
+.hero-stats {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 1rem;
+}
+.hero-stats li { position: relative; padding-left: 1rem; border-left: 2px solid rgba(94, 234, 212, 0.55); }
+.hero-stat-value {
+  display: block;
+  font-size: 2.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat-label { display: block; margin-top: 0.35rem; color: #d5dfeb; font-size: 0.8125rem; font-weight: 500; line-height: 1.35; }
+
+@media (min-width: 1024px) {
+  .hero-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-mesh span { animation: none; }
+}

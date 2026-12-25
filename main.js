@@ -99,3 +99,30 @@ function showFormError(text) {
   formError.textContent = text;
   formError.hidden = false;
 }
+
+// Hero stats: numbers count up from zero, and "MVP" rolls up through the alphabet from "AAA".
+// The final values live in index.html, so they still show without JavaScript or with reduced motion.
+const counters = [...document.querySelectorAll("[data-count]")].map((element) => {
+  const text = element.textContent.trim();
+  const decimals = (text.split(".")[1] || "").length;
+  const frame = Number.isNaN(Number(text))
+    ? (t) => text.replace(/[A-Z]/g, (c) => String.fromCharCode(65 + Math.round((c.charCodeAt(0) - 65) * t)))
+    : (t) => (Number(text) * t).toFixed(decimals);
+  return { element, text, frame };
+});
+
+if (counters.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const duration = 1800;
+  let start;
+  const tick = (now) => {
+    start ??= now;
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - (1 - progress) ** 3;
+    counters.forEach(({ element, text, frame }) => {
+      element.textContent = progress < 1 ? frame(eased) : text;
+    });
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  counters.forEach(({ element, frame }) => (element.textContent = frame(0)));
+  requestAnimationFrame(tick);
+}
